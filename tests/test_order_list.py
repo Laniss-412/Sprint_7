@@ -2,8 +2,10 @@ import requests
 import allure
 from urls import Urls
 
+class TestOrderList:
+
 @allure.title("Успешное получение списка заказов")
-def test_get_orders_list_succes():
+def test_get_orders_list_succes(self):
     with allure.step("Отправка GET-запроса на получения списка всех заказов"):
         response = requests.get(Urls.ORDERS_URL)
     
