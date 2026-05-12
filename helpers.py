@@ -38,3 +38,9 @@ def register_new_courier_and_return_login_password():
 
     # возвращаем список
     return login_pass
+
+def generate_courier_data():
+    creds = register_new_courier_and_return_login_password()
+    return {"login": "new_" + creds[0],
+            "password": creds[1],
+            "firstName": creds[2]}

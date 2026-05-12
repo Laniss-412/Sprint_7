@@ -2,17 +2,18 @@ import requests
 import pytest
 import allure
 from urls import Urls
-from helpers import register_new_courier_and_return_login_password
+from helpers import generate_courier_data
 
 class TestLoginCourier:
     @allure.title("Успешный логин курьера")
     def test_login_succes(self):
-        creds = register_new_courier_and_return_login_password()
-        payload = {"login": creds[0],
-                   "password": creds[1]}
+        with allure.step("Регистрация и подготовка данных"):
+            payload = generate_courier_data()
+            requests.post(Urls.CREATE_COURIER_URL, data=payload)
         
         with allure.step("Отправка запроса на логин"):
-            response = requests.post(Urls.LOGIN_COURIER_URL, data=payload)
+            login_data = {"login": payload["login"], "password": payload["password"]}
+            response = requests.post(Urls.LOGIN_COURIER_URL, data=login_data)
 
         with allure.step("Проверка наличия id в ответе"):
             assert response.status_code == 200
@@ -20,7 +21,8 @@ class TestLoginCourier:
 
     @allure.title("Ошибка логина: Переданы не все обязательные поля")
     def test_login_with_field_error(self):
-        payload = {"login": "random_login"}
+        with allure.step("Подготовка данных без пароля"):
+            payload = {"login": "random_login"}
 
         with allure.step("Отправка запроса без пароля"):
             response = requests.post(Urls.LOGIN_COURIER_URL, data=payload)
@@ -30,7 +32,8 @@ class TestLoginCourier:
 
     @allure.title("Ошибка логина: несуществующий пользователь")
     def test_login_wrong_credentials_error(self):
-        payload = {"login": "no_user_1212",
+        with allure.step("Подготовка данных несуществующего пользователя"):
+            payload = {"login": "no_user_1212",
                    "password": "no_pasword_1212"}
         
         with allure.step("Отправка запроса с несуществующими данными"):

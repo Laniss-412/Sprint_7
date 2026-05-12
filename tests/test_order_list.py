@@ -9,7 +9,7 @@ class TestOrderList:
         with allure.step("Отправка GET-запроса на получения списка всех заказов"):
             response = requests.get(Urls.ORDERS_URL)
     
-        with allure.step("Проверка статус кода и наличие товара в списке заказов"):
+        with allure.step("Проверка статус кода и наличие заказов в списке заказов"):
             assert response.status_code == 200
             assert "orders" in response.json()
             assert len(response.json()["orders"]) > 0
