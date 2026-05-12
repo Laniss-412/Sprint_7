@@ -1,9 +1,11 @@
 import pytest
 import requests
+import allure
 from urls import Urls
 
 class TestCreateOrder:
 
+    @allure.title("Создание заказа с различными цветами: {color}")
     @pytest.mark.parametrize('color', [["BLACK"], ["GREY"], ["BLACK", "GREY"], []])
     def test_create_order_with_different_collors(self, color):
         payload = {"firstName": "Arcadiy",
@@ -16,7 +18,9 @@ class TestCreateOrder:
                    "comment": "Saske, come back to Konoha",
                    "color": color}
         
-        response = requests.post(Urls.ORDERS_URL, json=payload)
+        with allure.step(f"Отправка запроса на создание заказа с цветом {color}"):
+            response = requests.post(Urls.ORDERS_URL, json=payload)
 
-        assert response.status_code == 201
-        assert "track" in response.json()
+        with allure.step("Проверка получения номера токена"):
+            assert response.status_code == 201
+            assert "track" in response.json()
