@@ -59,12 +59,11 @@ class TestCreateCourier:
             assert response.status_code == 404
             assert response.json()["message"] == "Учетная запись не найдена"
 
-    @allure.title("Ошибка при создании курьера без логина")
-    def test_create_courier_with_login_error(self):
-        payload = {"password": "12345677889",
-                   "firstName": "Arkadiy"}
-        
-        with allure.step("Отправка запроса на создание курьера без поля login"):
+    @allure.title("Ошибка при создании курьера: пропущено обязательное поле {missing_field}")
+    @pytest.mark.parametrize("payload, missing_field", [({"password": "123", "firstName": "Arkadiy"}, "login"),
+                                                        ({"login": "arkadiy_login", "firstName": "Arkadiy"}, "password")])
+    def test_create_courier_with_login_error(self, payload, missing_field):
+        with allure.step(f"Отправка запроса на создание курьера без поля {missing_field}"):
             response = requests.post(Urls.CREATE_COURIER_URL, data=payload)
 
         with allure.step("Проверка ошибки 400 и сообщения о нехватке данных"):
