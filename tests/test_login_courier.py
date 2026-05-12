@@ -1,8 +1,8 @@
 import requests
-import pytest
 import allure
 from urls import Urls
 from helpers import generate_courier_data
+from data import CourierError
 
 class TestLoginCourier:
     @allure.title("Успешный логин курьера")
@@ -41,6 +41,6 @@ class TestLoginCourier:
 
         with allure.step("Проверка ошибки 404 с сообщением 'Учетная запись не найдена'"):
             assert response.status_code == 404
-            assert response.json()["message"] == "Учетная запись не найдена"
+            assert response.json()["message"] == CourierError.ACCOUNT_NOT_FOUND
 
     

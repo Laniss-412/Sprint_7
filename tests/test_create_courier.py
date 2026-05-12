@@ -3,6 +3,7 @@ import pytest
 import allure 
 from urls import Urls
 from helpers import generate_courier_data
+from data import CourierError
 
 class TestCreateCourier:
     
@@ -27,7 +28,7 @@ class TestCreateCourier:
 
         with allure.step("Проверка ошибки 409 и сообщения"):
             assert response.status_code == 409
-            assert response.json()["message"] == "Этот логин уже используется. Попробуйте другой."
+            assert response.json()["message"] == CourierError.DUPLICATE_LOGIN
 
     @allure.title("Успешный логин курьера")
     def test_login_succes(self):
@@ -55,7 +56,7 @@ class TestCreateCourier:
 
         with allure.step("Проверка ошибки 404 и сообщения 'Учетная запись не найдена'"):
             assert response.status_code == 404
-            assert response.json()["message"] == "Учетная запись не найдена"
+            assert response.json()["message"] == CourierError.ACCOUNT_NOT_FOUND
 
     @allure.title("Ошибка при создании курьера: пропущено обязательное поле ({missing_field})")
     @pytest.mark.parametrize("payload, missing_field", [({"password": "123", "firstName": "Arkadiy"}, "login"),
@@ -66,4 +67,4 @@ class TestCreateCourier:
 
         with allure.step("Проверка ошибки 400"):
             assert response.status_code == 400
-            assert response.json()["message"] == "Недостаточно данных для создания учетной записи"
+            assert response.json()["message"] == CourierError.MISSING_FIELDS
